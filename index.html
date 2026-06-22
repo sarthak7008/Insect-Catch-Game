@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Catch The Insect — Neon Edition</title>
+    <style>
+        /* ── Google Font ── */
+        @import url("https://fonts.googleapis.com/css?family=Press+Start+2P&display=swap");
+
+        /* ── Reset & Base ── */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background: #0b0e1a;
+            color: #f0f4ff;
+            font-family: "Press Start 2P", monospace;
+            height: 100vh;
+            overflow: hidden;
+            margin: 0;
+            text-align: center;
+            /* animated gradient overlay */
+            position: relative;
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            background:
+                radial-gradient(ellipse at 20% 50%, rgba(88, 30, 255, 0.25) 0%, transparent 60%),
+                radial-gradient(ellipse at 80% 50%, rgba(0, 255, 200, 0.15) 0%, transparent 60%),
+                radial-gradient(ellipse at 50% 100%, rgba(255, 0, 200, 0.10) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: 0;
+            animation: ambientPulse 8s ease-in-out infinite alternate;
+        }
+
+        @keyframes ambientPulse {
+            0% {
+                opacity: 0.6;
+                transform: scale(1);
+            }
+            100% {
+                opacity: 1;
+                transform: scale(1.05);
+            }
+        }
+
+        /* ── Floating particles (stars) ── */
+        #particles {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .particle {
+            position: absolute;
+            width: 3px;
+            height: 3px;
+            background: rgba(255, 255, 255, 0.4);
+            border-radius: 50%;
+            animation: floatParticle linear infinite;
+            box-shadow: 0 0 6px rgba(100, 200, 255, 0.3);
+        }
+
+        @keyframes floatParticle {
+            0% {
+                transform: translateY(100vh) scale(0.5);
+                opacity: 0;
+            }
+            10% {
+                opacity: 1;
+            }
+            90% {
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-10vh) scale(1.2);
+                opacity: 0;
+            }
+        }
+
+        /* ── Screens ── */
+        .screen {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            width: 100vw;
+            transition: margin 0.7s cubic-bezier(0.65, 0, 0.35, 1);
+            padding: 20px;
+        }
+
+        .screen.up {
+            margin-top: -100vh;
+        }
+
+        /* ── Headings ── */
+        h1 {
+            font-size: clamp(2rem, 6vw, 4rem);
+            line-height: 1.3;
+            text-shadow: 0 0 30px rgba(0, 255, 200, 0.3), 0 0 60px rgba(0, 255, 200, 0.1);
+            background: linear-gradient(135deg, #a0f0ff, #7a5cff, #ff6bcb);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 30px;
+            letter-spacing: 2px;
+        }
+
+        /* ── Buttons ── */
+        .btn {
+            border: 2px solid #7a5cff;
+            background: rgba(122, 92, 255, 0.15);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            color: #f0f4ff;
+            padding: 18px 40px;
+            font-family: inherit;
+            font-size: 1.1rem;
+            cursor: pointer;
+            border-radius: 60px;
+            transition: all 0.3s ease;
+            box-shadow: 0 0 30px rgba(122, 92, 255, 0.2), inset 0 0 30px rgba(122, 92, 255, 0.05);
+            letter-spacing: 2px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn::after {
+            content: "";
+            position: absolute;
+            inset: -2px;
+            border-radius: 60px;
+            background: linear-gradient(135deg, #7a5cff, #00e5c8, #ff6bcb);
+            z-index: -1;
+            opacity: 0;
+            transition: opacity 0.4s ease;
+        }
+
+        .btn:hover {
+            transform: translateY(-3px) scale(1.03);
+            box-shadow: 0 0 50px rgba(122, 92, 255, 0.4), 0 0 80px rgba(0, 229, 200, 0.15);
+            border-color: transparent;
+        }
+
+        .btn:hover::after {
+            opacity: 1;
+        }
+
+        .btn:active {
+            transform: scale(0.96);
+        }
+
+        /* ── Insect List ── */
+        .insects-list {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 20px;
+            list-style: none;
+            padding: 0;
+            margin-top: 10px;
+        }
+
+        .insects-list li {
+            margin: 0;
+        }
+
+        .choose-insect-btn {
+            background: rgba(255, 255, 255, 0.04);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border: 2px solid rgba(255, 255, 255, 0.12);
+            border-radius: 24px;
+            color: #f0f4ff;
+            cursor: pointer;
+            font-family: inherit;
+            width: 160px;
+            height: 180px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .choose-insect-btn::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            border-radius: 24px;
+            padding: 2px;
+            background: linear-gradient(135deg, rgba(122, 92, 255, 0.4), rgba(0, 229, 200, 0.3), rgba(255, 107, 203, 0.3));
+            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.4s ease;
+        }
+
+        .choose-insect-btn:hover {
+            transform: translateY(-8px) scale(1.04);
+            border-color: rgba(122, 92, 255, 0.5);
+            box-shadow: 0 16px 48px rgba(122, 92, 255, 0.25), 0 0 60px rgba(0, 229, 200, 0.08);
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .choose-insect-btn:hover::before {
+            opacity: 1;
+        }
+
+        .choose-insect-btn:active {
+            transform: scale(0.92);
+        }
+
+        .choose-insect-btn p {
+            font-size: 0.75rem;
+            letter-spacing: 1px;
+            margin: 0;
+            text-shadow: 0 0 20px rgba(122, 92, 255, 0.3);
+        }
+
+        .choose-insect-btn img {
+            width: 80px;
+            height: 80px;
+            object-fit: contain;
+            filter: drop-shadow(0 0 20px rgba(122, 92, 255, 0.2));
+            transition: filter 0.3s ease;
+        }
+
+        .choose-insect-btn:hover img {
+            filter: drop-shadow(0 0 30px rgba(0, 229, 200, 0.4));
+        }
+
+        /* ── Game Container ── */
+        .game-container {
+            position: relative;
+            z-index: 1;
+            background: transparent;
+        }
+
+        /* ── HUD ── */
+        .time,
+        .score {
+            position: absolute;
+            top: 30px;
+            font-size: clamp(0.8rem, 1.8vw, 1.2rem);
+            padding: 10px 20px;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-radius: 40px;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            box-shadow: 0 4px 24px rgba(0, 0, 0, 0.3);
+            letter-spacing: 1px;
+        }
+
+        .time {
+            left: 30px;
+            color: #7ae0ff;
+            text-shadow: 0 0 20px rgba(122, 224, 255, 0.2);
+        }
+
+        .score {
+            right: 30px;
+            color: #ff6bcb;
+            text-shadow: 0 0 20px rgba(255, 107, 203, 0.2);
+        }
+
+        /* ── Message ── */
+        .message {
+            line-height: 1.8;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            width: 90%;
+            max-width: 600px;
+            padding: 30px 24px;
+            border-radius: 24px;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            z-index: 100;
+            text-align: center;
+            opacity: 0;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0.9);
+            transition: all 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+            box-shadow: 0 24px 80px rgba(0, 0, 0, 0.6);
+            pointer-events: none;
+            font-size: clamp(0.8rem, 1.4vw, 1rem);
+        }
+
+        .message.visible {
+            opacity: 1;
+            transform: translate(-50%, -50%) scale(1);
+            pointer-events: auto;
+        }
+
+        .message span {
+            display: inline-block;
+            animation: shimmer 2s ease-in-out infinite;
+            background: linear-gradient(135deg, #ff6bcb, #ffd76b, #7ae0ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-size: 1.2em;
+        }
+
+        @keyframes shimmer {
+            0%,
+            100% {
+                filter: hue-rotate(0deg);
+            }
+            50% {
+                filter: hue-rotate(20deg);
+            }
+        }
+
+        /* ── Insects in game ── */
+        .insect {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 90px;
+            height: 90px;
+            position: absolute;
+            transform: translate(-50%, -50%) scale(1);
+            transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+            cursor: pointer;
+            filter: drop-shadow(0 0 30px rgba(122, 92, 255, 0.15));
+            will-change: transform;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .insect:hover {
+            filter: drop-shadow(0 0 50px rgba(0, 229, 200, 0.4));
+        }
+
+        .insect img {
+            width: 80px;
+            height: 80px;
+            object-fit: contain;
+            pointer-events: none;
+            transition: transform 0.3s ease;
+        }
+
+        .insect.caught {
+            transform: translate(-50%, -50%) scale(0) rotate(360deg);
+            transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+            filter: drop-shadow(0 0 60px rgba(255, 107, 203, 0.6));
+        }
+
+        /* ── Watermark ── */
+        .watermark {
+            position: fixed;
+            bottom: 24px;
+            right: 30px;
+            z-index: 999;
+            font-size: clamp(0.55rem, 0.9vw, 0.75rem);
+            font-family: "Press Start 2P", monospace;
+            color: rgba(255, 255, 255, 0.18);
+            letter-spacing: 1.5px;
+            text-shadow: 0 0 20px rgba(122, 92, 255, 0.1);
+            pointer-events: none;
+            transition: opacity 0.5s ease;
+            background: rgba(0, 0, 0, 0.25);
+            padding: 8px 16px;
+            border-radius: 40px;
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.04);
+        }
+
+        .watermark span {
+            background: linear-gradient(135deg, rgba(122, 92, 255, 0.5), rgba(0, 229, 200, 0.4));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-weight: bold;
+        }
+
+        .watermark .heart {
+            display: inline-block;
+            animation: heartBeat 2s ease-in-out infinite;
+            -webkit-text-fill-color: rgba(255, 107, 203, 0.5);
+            font-size: 0.7em;
+        }
+
+        @keyframes heartBeat {
+            0%,
+            100% {
+                transform: scale(1);
+            }
+            15% {
+                transform: scale(1.25);
+            }
+            30% {
+                transform: scale(1);
+            }
+            45% {
+                transform: scale(1.15);
+            }
+            60% {
+                transform: scale(1);
+            }
+        }
+
+        /* ── Responsive ── */
+        @media (max-width: 600px) {
+            .choose-insect-btn {
+                width: 130px;
+                height: 150px;
+            }
+            .choose-insect-btn img {
+                width: 60px;
+                height: 60px;
+            }
+            .insect {
+                width: 70px;
+                height: 70px;
+            }
+            .insect img {
+                width: 60px;
+                height: 60px;
+            }
+            .time,
+            .score {
+                padding: 6px 14px;
+                font-size: 0.65rem;
+                top: 18px;
+            }
+            .time {
+                left: 16px;
+            }
+            .score {
+                right: 16px;
+            }
+            .watermark {
+                bottom: 16px;
+                right: 16px;
+                padding: 5px 12px;
+                font-size: 0.45rem;
+            }
+            .message {
+                padding: 20px 16px;
+                width: 92%;
+                font-size: 0.7rem;
+            }
+            .btn {
+                padding: 14px 28px;
+                font-size: 0.9rem;
+            }
+        }
+
+        @media (max-width: 400px) {
+            .choose-insect-btn {
+                width: 100px;
+                height: 120px;
+                border-radius: 16px;
+            }
+            .choose-insect-btn img {
+                width: 45px;
+                height: 45px;
+            }
+            .choose-insect-btn p {
+                font-size: 0.55rem;
+            }
+            .insect {
+                width: 55px;
+                height: 55px;
+            }
+            .insect img {
+                width: 45px;
+                height: 45px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ─── Particles ─── -->
+    <div id="particles"></div>
+
+    <!-- ─── WATERMARK ─── -->
+    <div class="watermark">
+        <span class="heart">✦</span>
+        <span>made by Sarthak Deokar</span>
+        <span class="heart">✦</span>
+    </div>
+
+    <!-- ─── SCREEN 1: INTRO ─── -->
+    <div class="screen" id="screen-intro">
+        <h1>Catch The Insect</h1>
+        <button class="btn" id="start-btn">▶ Play Game</button>
+    </div>
+
+    <!-- ─── SCREEN 2: CHOOSE ─── -->
+    <div class="screen" id="screen-choose">
+        <h1>choose your insect</h1>
+        <ul class="insects-list">
+            <li>
+                <button class="choose-insect-btn" data-src="http://pngimg.com/uploads/fly/fly_PNG3946.png" data-alt="fly">
+                    <p>Fly</p>
+                    <img src="http://pngimg.com/uploads/fly/fly_PNG3946.png" alt="fly" loading="lazy" />
+                </button>
+            </li>
+            <li>
+                <button class="choose-insect-btn" data-src="http://pngimg.com/uploads/mosquito/mosquito_PNG18175.png" data-alt="mosquito">
+                    <p>Mosquito</p>
+                    <img src="http://pngimg.com/uploads/mosquito/mosquito_PNG18175.png" alt="mosquito" loading="lazy" />
+                </button>
+            </li>
+            <li>
+                <button class="choose-insect-btn" data-src="http://pngimg.com/uploads/spider/spider_PNG12.png" data-alt="spider">
+                    <p>Spider</p>
+                    <img src="http://pngimg.com/uploads/spider/spider_PNG12.png" alt="spider" loading="lazy" />
+                </button>
+            </li>
+            <li>
+                <button class="choose-insect-btn" data-src="http://pngimg.com/uploads/roach/roach_PNG12163.png" data-alt="roach">
+                    <p>Roach</p>
+                    <img src="http://pngimg.com/uploads/roach/roach_PNG12163.png" alt="roach" loading="lazy" />
+                </button>
+            </li>
+        </ul>
+    </div>
+
+    <!-- ─── SCREEN 3: GAME ─── -->
+    <div class="screen game-container" id="game-container">
+        <h3 id="time" class="time">⏱ 00:00</h3>
+        <h3 id="score" class="score">✦ 0</h3>
+        <div id="message" class="message">
+            <span>✦ Are you annoyed yet? ✦</span><br />
+            You are playing an impossible game!!
+        </div>
+    </div>
+
+    <script>
+        // ─── DOM refs ───
+        const screens = document.querySelectorAll(".screen");
+        const chooseInsectButtons = document.querySelectorAll(".choose-insect-btn");
+        const startButton = document.getElementById("start-btn");
+        const gameContainer = document.getElementById("game-container");
+        const timeElement = document.getElementById("time");
+        const scoreElement = document.getElementById("score");
+        const messageEl = document.getElementById("message");
+
+        let seconds = 0;
+        let score = 0;
+        let selectedInsect = { src: "", alt: "" };
+        let gameInterval = null;
+        let isGameActive = false;
+
+        // ─── Particles ───
+        (function createParticles() {
+            const container = document.getElementById("particles");
+            const count = 60;
+            for (let i = 0; i < count; i++) {
+                const p = document.createElement("div");
+                p.className = "particle";
+                p.style.left = Math.random() * 100 + "%";
+                p.style.width = (1 + Math.random() * 3) + "px";
+                p.style.height = p.style.width;
+                p.style.animationDuration = (10 + Math.random() * 25) + "s";
+                p.style.animationDelay = (Math.random() * 20) + "s";
+                p.style.opacity = 0.2 + Math.random() * 0.5;
+                container.appendChild(p);
+            }
+        })();
+
+        // ─── Start button ───
+        startButton.addEventListener("click", () => {
+            screens[0].classList.add("up");
+        });
+
+        // ─── Increase score ───
+        const increaseScore = () => {
+            if (!isGameActive) return;
+            score++;
+            if (score > 19) {
+                messageEl.classList.add("visible");
+                // auto-dismiss after 4s
+                clearTimeout(messageEl._timer);
+                messageEl._timer = setTimeout(() => {
+                    messageEl.classList.remove("visible");
+                }, 4000);
+            }
+            scoreElement.innerHTML = `✦ ${score}`;
+        };
+
+        // ─── Add insects (spawn two) ───
+        const addInsects = () => {
+            if (!isGameActive) return;
+            setTimeout(createInsect, 800);
+            setTimeout(createInsect, 1400);
+        };
+
+        // ─── Catch handler ───
+        const catchInsect = function(e) {
+            if (!isGameActive) return;
+            if (this.classList.contains("caught")) return;
+            increaseScore();
+            this.classList.add("caught");
+            // remove after animation
+            setTimeout(() => {
+                if (this.parentNode) this.remove();
+            }, 500);
+            addInsects();
+        };
+
+        // ─── Random position ───
+        const getRandomLocation = () => {
+            const w = window.innerWidth;
+            const h = window.innerHeight;
+            const size = 100;
+            const x = Math.random() * (w - size * 1.6) + size * 0.8;
+            const y = Math.random() * (h - size * 1.6) + size * 0.8;
+            return { x, y };
+        };
+
+        // ─── Create one insect ───
+        const createInsect = () => {
+            if (!isGameActive) return;
+            const insect = document.createElement("div");
+            insect.classList.add("insect");
+            const { x, y } = getRandomLocation();
+            insect.style.top = y + "px";
+            insect.style.left = x + "px";
+            const rot = (Math.random() * 360).toFixed(1);
+            insect.innerHTML = `
+                <img src="${selectedInsect.src}" 
+                     alt="${selectedInsect.alt}"
+                     style="transform: rotate(${rot}deg);" 
+                     loading="lazy"
+                />
+            `;
+            insect.addEventListener("click", catchInsect);
+            insect.addEventListener("touchstart", function(e) {
+                e.preventDefault();
+                catchInsect.call(this, e);
+            }, { passive: false });
+            gameContainer.appendChild(insect);
+        };
+
+        // ─── Timer ───
+        const increaseTime = () => {
+            if (!isGameActive) return;
+            seconds++;
+            const m = String(Math.floor(seconds / 60)).padStart(2, "0");
+            const s = String(seconds % 60).padStart(2, "0");
+            timeElement.innerHTML = `⏱ ${m}:${s}`;
+        };
+
+        const startGame = () => {
+            if (gameInterval) clearInterval(gameInterval);
+            gameInterval = setInterval(increaseTime, 1000);
+        };
+
+        // ─── Choose insect ───
+        chooseInsectButtons.forEach((btn) => {
+            btn.addEventListener("click", () => {
+                const src = btn.getAttribute("data-src");
+                const alt = btn.getAttribute("data-alt");
+                selectedInsect = { src, alt };
+
+                // move to game screen
+                screens[1].classList.add("up");
+
+                // reset state
+                seconds = 0;
+                score = 0;
+                isGameActive = true;
+                scoreElement.innerHTML = "✦ 0";
+                timeElement.innerHTML = "⏱ 00:00";
+                messageEl.classList.remove("visible");
+
+                // clear old insects
+                document.querySelectorAll(".insect").forEach(el => el.remove());
+
+                // start timer & spawn
+                startGame();
+                setTimeout(createInsect, 600);
+                setTimeout(createInsect, 1200);
+            });
+        });
+
+        // ─── Cleanup on page unload ───
+        window.addEventListener("beforeunload", () => {
+            if (gameInterval) clearInterval(gameInterval);
+        });
+
+        // ─── Handle visibility change (pause when tab hidden) ───
+        document.addEventListener("visibilitychange", () => {
+            if (document.hidden && isGameActive) {
+                // optionally pause — we keep running for simplicity
+            }
+        });
+
+        console.log("✦ Catch The Insect — Neon Edition ✦");
+        console.log("made by Sarthak Deokar");
+    </script>
+</body>
+</html>
